@@ -126,9 +126,70 @@ def prepareAnkiNoteDict(anki_settings: AnkiSettings, note: SRSNote) -> dict:
         ]
     return content
 
+def prepareAnkiNoteUpdate(anki_settings: AnkiSettings, new_note: SRSNote, existing_note_dict: dict) -> dict:
+    new_note_dict = prepareAnkiNoteDict(anki_settings, new_note)
+    update_fields = {}
+    new_fields = new_note_dict['fields']
+    existing_fields = existing_note_dict['fields']
+    # Check for updated fields
+    for field in new_fields:
+        if field not in existing_fields or new_fields[field] != existing_fields[field]['value']:
+            update_fields[field] = new_fields[field]
+    # Check for implicitly deleted/cleared fields
+    for field in existing_fields:
+        if existing_fields[field]['value'] and field not in update_fields and field not in new_fields:
+            update_fields[field] = ''
+    
+    update = {}
+    if update_fields:
+        update['fields'] = update_fields
+    if set(new_note_dict['tags']) != set(existing_note_dict['tags']):
+        update['tags'] = new_note_dict['tags']
+    if update:
+        update['id'] = existing_note_dict["noteId"]
+    return update
+
 
 def unix_milliseconds_to_datetime_str(ms: int):
     return datetime.fromtimestamp(ms / 1000).strftime("%Y-%m-%d %H:%M:%S")
+
+
+
+def findNotesToUpdate(server, anki_settings: AnkiSettings, notes: list[SRSNote]) -> list[dict]:
+    if not notes:
+        return []
+    query = f'"deck:{anki_settings.deck}" ({' OR '.join([f'"{anki_settings.word_field}:{note.word}"' for note in notes])})'
+    result = notesInfo(server, query=query)
+    existing_notes = {note['fields'][anki_settings.word_field]['value']: note for note in result}
+    update_notes = []
+    for note in notes:
+        if note.word not in existing_notes:
+            continue
+        existing_note = existing_notes[note.word]
+        update_note = prepareAnkiNoteUpdate(anki_settings, note, existing_note)
+        if update_note:
+            logger.debug(f'Existing Note: {existing_note}')
+            logger.debug(f'Updated Note: {update_note}')
+            update_notes.append(update_note)
+        existing_notes.pop(note.word)
+    return update_notes
+
+
+def updateNote(server, content):
+    invoke('updateNote', server, note=content)
+    return True
+
+
+def updateNotes(server, updates) -> list[Optional[int]]:
+    results: list[Optional[int]] = []
+    for update in updates:
+        try:
+            result = updateNote(server, update)
+            results.append(result)
+        except Exception as e:
+            logger.error(f"Error updating: {update}. Exception: {e}")
+            results.append(None)
+    return results
 
 
 def addNote(server, content, allow_duplicates=False) -> int:
@@ -206,6 +267,10 @@ def failCards(server, note_ids):
 
 def findNotes(server, query):
     return invoke('findNotes', server, query=query)
+
+
+def notesInfo(server, notes=None, query=None):
+    return invoke('notesInfo', server, notes=notes, query=query)
 
 
 def findCards(server, query):

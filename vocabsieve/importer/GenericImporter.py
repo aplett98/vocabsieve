@@ -6,7 +6,7 @@ from .BatchNotePreviewer import BatchNotePreviewer
 from ..ui.main_window_base import MainWindowBase
 from .models import ReadingNote
 from ..models import SRSNote
-from ..tools import prepareAnkiNoteDict, addNotes, remove_punctuations, canAddNotes
+from ..tools import prepareAnkiNoteDict, addNotes, remove_punctuations, canAddNotes, findNotesToUpdate, updateNotes
 
 import re
 import os
@@ -232,20 +232,25 @@ class GenericImporter(QDialog):
         self.anki_button.setEnabled(True)
 
     def to_anki(self):
-        notes_data = []
+        add_notes_data = []
+        anki_settings = self._parent.getAnkiSettings()
+        server = settings.value("anki_api")
         for note in self.anki_notes:
-            notes_data.append(
-                prepareAnkiNoteDict(self._parent.getAnkiSettings(), note)
+            add_notes_data.append(
+                prepareAnkiNoteDict(anki_settings, note)
             )
 
         # Check if we can add notes
-        logger.info(f"Trying to add {len(notes_data)} notes to Anki.")
-        checks = canAddNotes(settings.value("anki_api"), notes_data)
+        logger.info(f"Trying to add {len(add_notes_data)} notes to Anki.")
+        checks = canAddNotes(server, add_notes_data)
         logger.info(f"{sum(checks)} out of {len(checks)} notes can be added to Anki, proceeding.")
         # Filter out the notes that can't be added
-        notes_data = list(itertools.compress(notes_data, checks))
-        logger.info(f"Sending {len(notes_data)} notes to AnkiConnect")
-        res = addNotes(settings.value("anki_api"), notes_data)
+        add_notes_data = list(itertools.compress(add_notes_data, checks))
+        logger.info(f"Sending {len(add_notes_data)} notes to AnkiConnect")
+        add_res = addNotes(server, add_notes_data)
+        update_notes_data = findNotesToUpdate(server, anki_settings, list(itertools.compress(self.anki_notes, [not c for c in checks])))
+        logger.info(f"Updating {len(update_notes_data)} existing notes with changes in AnkiConnect")
+        update_res = updateNotes(server, update_notes_data)
         # Record last import data
         if self.methodname not in ('auto', 'wordlist'):  # don't save for auto vocab extraction
             settings.setValue("last_import_method", self.methodname)
@@ -256,7 +261,12 @@ class GenericImporter(QDialog):
 
         self._layout.addRow(QLabel(
             QDateTime.currentDateTime().toString('[hh:mm:ss]') + " "
-            + str(len(notes_data))
+            + str(len(add_notes_data))
             + " notes have been exported, of which "
-            + str(len([i for i in res if i]))
+            + str(len([i for i in add_res if i]))
             + " were successfully added to your collection."))
+        self._layout.addRow(QLabel(
+            str(len([i for i in update_res if i]))
+            + " of "
+            + str(len(update_notes_data))
+            + " notes with updates were successfully updated."))
