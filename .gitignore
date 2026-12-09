@@ -2,8 +2,9 @@ __pycache__/
 env/
 dist/
 *.un~
-*.DS_STORE
+.DS_STORE
 vocabsieve.egg-info/
+vocabsieve_aplett.egg-info
 build/
 .pytest_cache
 cx_freeze/build

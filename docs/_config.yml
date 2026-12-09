@@ -5,6 +5,7 @@ theme: just-the-docs
 url: https://docs.freelanguagetools.org/
 
 aux_links:
+  Fork homepage: https://github.com/aplett98/vocabsieve
   VocabSieve homepage: https://github.com/FreeLanguageTools/vocabsieve
 
 callouts_level: quiet # or loud

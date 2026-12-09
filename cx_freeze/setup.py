@@ -1,8 +1,16 @@
 import sys
 import os
 import platform
+import importlib.metadata
 from vocabsieve import __version__
 from cx_Freeze import setup, Executable  # pylint: disable=import-error
+
+dist = importlib.metadata.distribution("vocabsieve_aplett")
+print(dist)
+dist_info_src = str(dist._path)
+print(dist_info_src)
+dist_info_dst = f"lib/{os.path.basename(dist_info_src)}"
+print(dist_info_dst)
 
 # Dependencies are automatically detected, but it might need fine tuning.
 # "packages": ["os"] is used as example only
@@ -10,11 +18,11 @@ include_files = [
     ('../vocabsieve/reader/templates/',
      'lib/vocabsieve/reader/templates/'),
     ('../vocabsieve/reader/static/',
-     'lib/vocabsieve/reader/static/')]
+     'lib/vocabsieve/reader/static/'),
+     (dist_info_src, dist_info_dst),]
 
 build_exe_options = {
     "includes": [
-        "vocabsieve",
         "setuptools",
         "bs4",
         "lxml",
@@ -51,12 +59,12 @@ build_exe_options = {
 
 # base="Win32GUI" should be used only for Windows GUI app
 base = None
-WINDOWS_OUTPUT_NAME = f"VocabSieve-v{__version__}-DEBUG-win64.msi"
+WINDOWS_OUTPUT_NAME = f"VocabSieve-aplett-v{__version__}-DEBUG-win64.msi"
 SCRIPT = "app.py"
 if sys.platform == "win32" and not os.environ.get("VOCABSIEVE_DEBUG_BUILD"):
     # If we are on a non-debug build on Windows, we want to use the GUI base to hide the console window
     base = "Win32GUI"
-    WINDOWS_OUTPUT_NAME = f"VocabSieve-v{__version__}-win64.msi"
+    WINDOWS_OUTPUT_NAME = f"VocabSieve-aplett-v{__version__}-win64.msi"
     SCRIPT = "app_win32.py"
 
 bdist_msi_options = {
@@ -69,19 +77,19 @@ PLATFORM_MACHINE_NAME = platform.machine()
 
 bdist_mac_options = {
     'iconfile': "icon.icns",
-    'bundle_name': f"VocabSieve",
+    'bundle_name': f"VocabSieve-aplett",
     'custom_info_plist': 'Info.plist',
 }
 
 bdist_dmg_options = {
-    'volume_label': f"VocabSieve-v{__version__}-macos-" + PLATFORM_MACHINE_NAME,
+    'volume_label': f"VocabSieve-aplett-v{__version__}-macos-" + PLATFORM_MACHINE_NAME,
     'applications_shortcut': True,
 
 }
 
 
 setup(
-    name="VocabSieve",
+    name="VocabSieve-aplett",
     version=__version__,
     description="Anki companion for language learning",
     options={

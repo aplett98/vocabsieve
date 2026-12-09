@@ -18,7 +18,7 @@ def _get_debug_description():
     return "(debug=" + DEBUG_ENV + ")"
 
 
-title_prefix = "VocabSieve"
+title_prefix = "VocabSieve (aplett fork)"
 
 
 def app_title(include_version: bool):
