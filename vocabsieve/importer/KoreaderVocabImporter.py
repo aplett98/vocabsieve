@@ -71,9 +71,10 @@ class KoreaderVocabImporter(GenericImporter):
                 # on case.
                 if not highlight:
                     highlight = word
-
+                if settings.value("bold_word", True, type=bool):
+                    highlight = f"<strong>{highlight}</strong>"
                 if prev_context and next_context:
-                    ctx = prev_context.strip() + f" {highlight} " + next_context.strip()  # ensure space before and after
+                    ctx = prev_context + highlight + next_context  # ensure space before and after
                 else:
                     continue
                 sentence = ""
