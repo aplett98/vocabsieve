@@ -25,6 +25,9 @@ class AnkiTab(BaseTab):
         self.sentence_field = QComboBox()
 
         self.word_field = QComboBox()
+        self.prev_field = QComboBox()
+        self.highlight_field = QComboBox()
+        self.next_field = QComboBox()
         self.frequency_field = QComboBox()
         self.definition1_field = QComboBox()
         self.definition2_field = QComboBox()
@@ -68,6 +71,9 @@ class AnkiTab(BaseTab):
         # Temporary store fields
         sent = self.sentence_field.currentText()
         word = self.word_field.currentText()
+        left = self.prev_field.currentText()
+        highlight = self.next_field.currentText()
+        right = self.next_field.currentText()
         freq_stars = self.frequency_field.currentText()
         def1 = self.definition1_field.currentText()
         def2 = self.definition2_field.currentText()
@@ -77,6 +83,9 @@ class AnkiTab(BaseTab):
         # Block signals temporarily to avoid warning dialogs
         self.sentence_field.blockSignals(True)
         self.word_field.blockSignals(True)
+        self.prev_field.blockSignals(True)
+        self.highlight_field.blockSignals(True)
+        self.next_field.blockSignals(True)
         self.frequency_field.blockSignals(True)
         self.definition1_field.blockSignals(True)
         self.definition2_field.blockSignals(True)
@@ -88,6 +97,18 @@ class AnkiTab(BaseTab):
 
         self.word_field.clear()
         self.word_field.addItems(fields)
+
+        self.prev_field.clear()
+        self.prev_field.addItem("<disabled>")
+        self.prev_field.addItems(fields)
+
+        self.highlight_field.clear()
+        self.highlight_field.addItem("<disabled>")
+        self.highlight_field.addItems(fields)
+
+        self.next_field.clear()
+        self.next_field.addItem("<disabled>")
+        self.next_field.addItems(fields)
 
         self.frequency_field.clear()
         self.frequency_field.addItem("<disabled>")
@@ -110,6 +131,9 @@ class AnkiTab(BaseTab):
 
         self.sentence_field.setCurrentText(settings.value("sentence_field"))
         self.word_field.setCurrentText(settings.value("word_field"))
+        self.prev_field.setCurrentText(settings.value("prev_field"))
+        self.highlight_field.setCurrentText(settings.value("highlight_field"))
+        self.next_field.setCurrentText(settings.value("next_field"))
         self.frequency_field.setCurrentText(settings.value("frequency_field"))
         self.definition1_field.setCurrentText(settings.value("definition1_field"))
         self.definition2_field.setCurrentText(settings.value("definition2_field"))
@@ -117,9 +141,16 @@ class AnkiTab(BaseTab):
         self.image_field.setCurrentText(settings.value("image_field"))
 
         if self.sentence_field.findText(sent) != -1:
+            logger.debug(f"sentence field value seet to default {sent}")
             self.sentence_field.setCurrentText(sent)
         if self.word_field.findText(word) != -1:
             self.word_field.setCurrentText(word)
+        if self.prev_field.findText(left) != -1:
+            self.prev_field.setCurrentText(left)
+        if self.highlight_field.findText(highlight) != -1:
+            self.highlight_field.setCurrentText(highlight)
+        if self.next_field.findText(right) != -1:
+            self.next_field.setCurrentText(right)
         if self.frequency_field.findText(freq_stars) != -1:
             self.frequency_field.setCurrentText(freq_stars)
         if self.definition1_field.findText(def1) != -1:
@@ -133,6 +164,9 @@ class AnkiTab(BaseTab):
 
         self.sentence_field.blockSignals(False)
         self.word_field.blockSignals(False)
+        self.prev_field.blockSignals(False)
+        self.highlight_field.blockSignals(False)
+        self.next_field.blockSignals(False)
         self.frequency_field.blockSignals(False)
         self.definition1_field.blockSignals(False)
         self.definition2_field.blockSignals(False)
@@ -175,9 +209,18 @@ class AnkiTab(BaseTab):
         layout.addRow(
             QLabel('Field name for "Word"'),
             self.word_field)
-        #layout.addRow(
-        #    QLabel('Field name for "Frequency Stars"'),
-        #    self.frequency_field)
+        layout.addRow(
+            QLabel('Field name for "Previous Context"'),
+            self.prev_field
+        )
+        layout.addRow(
+            QLabel('Field name for "Highlight"'),
+            self.highlight_field
+        )
+        layout.addRow(
+            QLabel('Field name for "Next Context"'),
+            self.next_field
+        )
         layout.addRow(
             QLabel('Field name for "Definition"'),
             self.definition1_field)
@@ -231,6 +274,9 @@ class AnkiTab(BaseTab):
             self.register_config_handler(
                 self.sentence_field, 'sentence_field', 'Sentence')
             self.register_config_handler(self.word_field, 'word_field', 'Word')
+            self.register_config_handler(self.prev_field, 'prev_field', '<disabled>')
+            self.register_config_handler(self.highlight_field, 'highlight_field', '<disabled>')
+            self.register_config_handler(self.next_field, 'next_field', '<disabled>')
             self.register_config_handler(self.frequency_field, 'frequency_field', 'Frequency Stars')
             self.register_config_handler(
                 self.definition1_field, 'definition1_field', 'Definition')

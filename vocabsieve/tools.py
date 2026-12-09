@@ -88,6 +88,9 @@ def prepareAnkiNoteDict(anki_settings: AnkiSettings, note: SRSNote) -> dict:
         "modelName": anki_settings.model,
         "fields": {
             anki_settings.word_field: note.word or "",
+            anki_settings.prev_field: note.prev or "",
+            anki_settings.highlight_field: note.highlight or "",
+            anki_settings.next_field: note.next or "",
             anki_settings.sentence_field: note.sentence or "",
             anki_settings.definition1_field: note.definition1 or "",
             anki_settings.definition2_field: note.definition2 or ""
@@ -133,7 +136,7 @@ def prepareAnkiNoteUpdate(anki_settings: AnkiSettings, new_note: SRSNote, existi
     existing_fields = existing_note_dict['fields']
     # Check for updated fields
     for field in new_fields:
-        if field not in existing_fields or new_fields[field] != existing_fields[field]['value']:
+        if field and field not in existing_fields or new_fields[field] != existing_fields[field]['value']:
             update_fields[field] = new_fields[field]
     # Check for implicitly deleted/cleared fields
     for field in existing_fields:
@@ -168,8 +171,7 @@ def findNotesToUpdate(server, anki_settings: AnkiSettings, notes: list[SRSNote])
         existing_note = existing_notes[note.word]
         update_note = prepareAnkiNoteUpdate(anki_settings, note, existing_note)
         if update_note:
-            logger.debug(f'Existing Note: {existing_note}')
-            logger.debug(f'Updated Note: {update_note}')
+            logger.debug(f'Note Updates: {update_note}')
             update_notes.append(update_note)
         existing_notes.pop(note.word)
     return update_notes

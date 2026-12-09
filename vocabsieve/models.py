@@ -56,6 +56,9 @@ class LookupRecord:
 class SRSNote:
     '''Represents an Anki note or other flashcard program, only word is required'''
     word: str
+    prev: Optional[str] = None
+    highlight: Optional[str] = None
+    next: Optional[str] = None
     sentence: Optional[str] = None
     definition1: Optional[str] = None
     definition2: Optional[str] = None
@@ -75,6 +78,9 @@ class AnkiSettings:
     definition2_field: Optional[str] = None
     audio_field: Optional[str] = None
     image_field: Optional[str] = None
+    prev_field: Optional[str] = None
+    highlight_field: Optional[str] = None
+    next_field: Optional[str] = None
     tags: Optional[list[str]] = None
 
 

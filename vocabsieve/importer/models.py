@@ -5,7 +5,9 @@ from dataclasses import dataclass
 class ReadingNote:
     """Represents a highlight/note/whatever in an ereader vocab builder"""
     lookup_term: str
+    prev: str
     highlight: str
+    next: str
     sentence: str
     date: str
     book_name: str

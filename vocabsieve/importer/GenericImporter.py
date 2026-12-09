@@ -216,6 +216,9 @@ class GenericImporter(QDialog):
 
             new_note_item = SRSNote(
                 word=word,  # fine if no definition
+                prev=note.prev,
+                highlight=note.highlight,
+                next=note.next,
                 sentence=sentence,  # fine if empty string
                 definition1=self._parent.definition.toAnki(definition1) if definition1 is not None else None,
                 definition2=self._parent.definition2.toAnki(definition2) if definition2 is not None else None,

@@ -71,6 +71,7 @@ class KoreaderVocabImporter(GenericImporter):
                 # on case.
                 if not highlight:
                     highlight = word
+                plaintext_highlight = highlight
                 if settings.value("bold_word", True, type=bool):
                     highlight = f"<strong>{highlight}</strong>"
                 if prev_context and next_context:
@@ -87,7 +88,9 @@ class KoreaderVocabImporter(GenericImporter):
                     reading_notes.append(
                         ReadingNote(
                             lookup_term=word,
-                            highlight=highlight,
+                            prev=prev_context,
+                            highlight=plaintext_highlight,
+                            next=next_context,
                             sentence=sentence,
                             book_name=bookmap[title_id],
                             date=str(dt.fromtimestamp(timestamp).astimezone())[:19]
