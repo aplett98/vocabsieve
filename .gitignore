@@ -2,6 +2,7 @@ __pycache__/
 env/
 dist/
 *.un~
+*.DS_STORE
 vocabsieve.egg-info/
 build/
 .pytest_cache
